@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { findMedia } from '../lib/media';
+import { formatDate } from '../lib/text';
+
+const stories = (await getCollection('stories')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+---
+
+<BaseLayout
+  title="Joao Eye Oh"
+  description="Doin' stuff & making things: photo stories and hobbies."
+>
+  <main>
+    <h1>Joao Eye Oh</h1>
+    <p>Doin' stuff &amp; making things</p>
+    <ul>
+      {stories.map(({ id, data }) => (
+        <li>
+          <a href={`/stories/${id}`}>
+            <Image
+              src={findMedia(id, data.cover).image}
+              alt=""
+              width={1200}
+              widths={[480, 800, 1200]}
+              sizes="(width >= 40rem) 50vw, 100vw"
+            />
+            <h2>{data.title}</h2>
+            <p>{formatDate(data.date)}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>
+
+<style>
+  @layer components {
+    main {
+      width: min(100% - 2 * var(--gutter), 72rem);
+      margin: 4rem auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 2rem;
+      margin: 3rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    h2 {
+      margin: 1rem 0 0;
+    }
+
+    a p {
+      margin: 0.25rem 0 0;
+    }
+  }
+</style>

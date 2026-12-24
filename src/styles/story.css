@@ -1,0 +1,325 @@
+/* Photo stories. Guide: docs/photo-stories.md.
+ *
+ * Heights use svh (the screen with the phone's toolbars showing), so nothing
+ * jumps when they hide. Side-by-side layouts depend on the screen's shape, not
+ * only its width, so a tablet changes when it's turned. */
+@layer components {
+  .story {
+    --gap: 0.375rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+
+  .story :is(.fill, .fixed, .window, .cover, .slide, .stay, .cell) .media,
+  .story :is(.fill, .fixed, .window, .cover, .slide, .stay, .cell) :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .story .text {
+    width: min(100% - 2 * var(--gutter), 40rem);
+    margin: clamp(2.5rem, 8vh, 6rem) auto;
+  }
+
+  .story .text > :first-child {
+    margin-top: 0;
+  }
+
+  .story .text > :last-child {
+    margin-bottom: 0;
+  }
+
+  .story blockquote {
+    margin: 0;
+    padding-left: 1.25rem;
+    border-left: 0.25rem solid currentcolor;
+  }
+
+  /* fill: the whole screen, cropped around the photo's focus point */
+  .fill {
+    position: relative;
+    height: 100svh;
+  }
+
+  /* full: the whole photo, never taller than the screen */
+  .full {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    background: #111;
+  }
+
+  .full::before {
+    content: '';
+    position: absolute;
+    inset: -3rem;
+    background: var(--blur) center / cover;
+    filter: blur(1.5rem) brightness(0.6);
+  }
+
+  .full .media {
+    position: relative;
+    display: block;
+    width: min(100%, 100svh * var(--ratio));
+    aspect-ratio: var(--ratio);
+  }
+
+  .full :is(img, video) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* fixed, window and the cover: the photo stays still behind an opening that
+   * scrolls past. Not background-attachment: fixed, which iPhones and iPads
+   * ignore. The clip-path both cuts the opening and keeps taps inside it. */
+  .pinned {
+    position: relative;
+    clip-path: inset(0);
+  }
+
+  .pin {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  .fixed,
+  .cover {
+    height: 100svh;
+  }
+
+  .window {
+    height: 60svh;
+  }
+
+  .cover .title {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 30vh var(--gutter) max(2rem, 6vh);
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+    color: #fff;
+  }
+
+  .cover h1 {
+    max-width: 16ch;
+    margin: 0;
+    font-size: clamp(2.5rem, 4vw + 4vh, 7rem);
+  }
+
+  .cover p {
+    margin: 0.75rem 0 0;
+  }
+
+  /* glide: each photo pins, holds, and the next one slides over it.
+   * --in and --out (0 to 1) come from src/lib/story-scroll.ts. */
+  .slide {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    background: #000;
+  }
+
+  .hold {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 45svh;
+    padding: 0 var(--gutter) 30svh;
+    pointer-events: none;
+  }
+
+  .hold:not(:has(.caption)) {
+    padding: 0;
+  }
+
+  .hold .caption {
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slide {
+      opacity: clamp(0, var(--in, 1) * 4, 1);
+    }
+
+    .slide .media {
+      filter: brightness(calc(1 - var(--out, 0) * 0.5));
+      transform: scale(calc(1 + var(--out, 0) * 0.1));
+    }
+  }
+
+  /* grid: rows that always end flush, whatever the mix of shapes */
+  .grid {
+    position: relative;
+  }
+
+  .rows {
+    --row: 13rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  .cell {
+    /* times 100, because shares adding up to less than 1 don't fill the row */
+    flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row));
+    aspect-ratio: var(--ratio);
+    max-height: 92svh;
+    min-width: 0;
+  }
+
+  @media (width >= 40rem) {
+    .rows {
+      --row: 15rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .rows {
+      --row: 20rem;
+    }
+  }
+
+  /* side: the photo stays while words and photos scroll beside it, or over it
+   * when the screen is tall and narrow */
+  .stay {
+    position: sticky;
+    top: 0;
+    height: 65svh;
+  }
+
+  .beside {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: var(--gap);
+    background: var(--paper);
+  }
+
+  .beside .media,
+  .beside .media :is(img, video) {
+    display: block;
+    width: 100%;
+  }
+
+  @media (orientation: landscape), (width >= 64rem) {
+    .side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap);
+    }
+
+    .side.right .stay {
+      order: 2;
+    }
+
+    .stay {
+      align-self: start;
+      height: 100svh;
+    }
+
+    .beside {
+      min-height: 100svh;
+    }
+  }
+
+  /* captions */
+  .caption {
+    position: absolute;
+    z-index: 1;
+    font-weight: 600;
+  }
+
+  .caption.bar {
+    inset-inline: 0;
+    padding: 0.75rem var(--gutter);
+    background: rgb(0 0 0 / 0.62);
+    color: #fff;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .caption.card {
+    width: fit-content;
+    max-width: min(100% - 2 * var(--gutter), 26rem);
+    margin-inline: auto;
+    inset-inline: var(--gutter);
+    padding: 1rem 1.25rem;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 0.88);
+    color: #1b1d1f;
+  }
+
+  .caption.top {
+    top: 8%;
+  }
+
+  .caption.middle {
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .caption.bottom {
+    bottom: 8%;
+  }
+
+  .caption.card.left {
+    margin-left: 0;
+  }
+
+  .caption.card.right {
+    margin-right: 0;
+  }
+
+  /* Whole photos are often groups: keep the band off people's faces. On tall
+   * screens it goes under the photo, on wide ones along the bottom edge. */
+  .full .caption.bar.bottom {
+    bottom: 0;
+  }
+
+  @media (orientation: portrait) {
+    .full .caption.bar.bottom {
+      position: relative;
+      width: 100%;
+    }
+  }
+
+  /* In a glide the caption scrolls up over the pinned photo. */
+  .hold .caption {
+    position: relative;
+    inset: auto;
+    translate: none;
+  }
+
+  /* clips */
+  .clip {
+    position: relative;
+  }
+
+  .sound {
+    position: absolute;
+    top: 1rem;
+    right: var(--gutter);
+    padding: 0.5rem 0.9rem;
+    border: 0;
+    border-radius: 2rem;
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .sound::before {
+    content: '🔇 ';
+  }
+
+  .sound[aria-pressed='true']::before {
+    content: '🔊 ';
+  }
+}

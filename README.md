@@ -1,76 +1,36 @@
-# Website
+# joao.io
 
-This website is built using [Docusaurus 2](https://docusaurus.io/), a modern static website generator.
+Joao Eye Oh: photo stories, music and making things. A static site built with [Astro](https://astro.build).
 
-## Scripts & Tools
+## Run it
 
-### Installation
+Needs Node 22.22 or newer (`.nvmrc` has the version to use).
 
-```
-$ npm
-```
-
-### Set NVM Version
-
-Open Git Bash with administrative privileges.
-
-```
-$ nvm use 18.5.0
+```sh
+npm install
+npm run dev          # http://localhost:4321
+npm run dev -- --host   # also reachable from phones and tablets on your Wi-Fi
 ```
 
-### Local Development
+| Command | What it does |
+|---|---|
+| `npm run story -- <originals> <YYYY-MM-name>` | Turns a folder of photos into a story: [guide](docs/photo-stories.md) |
+| `npm run verify` | Type check, lint, format check, unit tests and build |
+| `npm run test:layout` | Checks the stories in `dist/` on seven screen shapes (first time: `npx playwright install`) |
 
-```
-$ npm start
-```
+## Where things live
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+| Path | What |
+|---|---|
+| `src/content/stories/` | One folder per photo story |
+| `src/components/story/`, `src/styles/story.css` | The scroll effects |
+| `src/pages/` | Routes (file path = URL) |
+| `public/_redirects`, `public/_headers` | Cloudflare rules, including links from the old site |
 
-### Build
-
-```
-$ npm run build
-```
-
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
-
-### Screeshot Testing
-```
-$ yarn screenshots
-```
-
-This will build before testing.
-
-### Deployment
-
-Using SSH:
-
-```
-$ USE_SSH=true npm run deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
-View the site at [https://joao-s-martins.github.io/Joao-Eye-Oh/](https://joao-s-martins.github.io/Joao-Eye-Oh/). If there seems to be an issue, check the [deployment page](https://github.com/Joao-S-Martins/Joao-Eye-Oh/deployments).
-
-### Ideal Image
-
-```mdx
-import Image from '@theme/IdealImage';
-import thumbnail from './path/to/img.png';
-
-// your React code
-<Image img={thumbnail} />
-
-// or
-<Image img={require('./path/to/img.png')} />
-```
-
-## References
-- [MDX](https://mdxjs.com/)
-- [Docusaurus Markdown features](https://docusaurus.io/docs/markdown-features)
+The conventions follow the [FAASL v3 site](https://github.com/Joao-S-Martins/faasl/tree/v3).
 
 ## Inspirations
-- [jack.ventures](http://jack.ventures/)
-- [sunbliss.github.io/photorama/](https://sunbliss.github.io/photorama/)
-- [jack.ventures/sample/inner-mongolia/](http://jack.ventures/sample/inner-mongolia/)
-- [Adobe Express Pages](https://www.adobe.com/express/)
+
+- [jack.ventures](http://jack.ventures/) and [its Inner Mongolia story](http://jack.ventures/sample/inner-mongolia/)
+- [Photorama](https://sunbliss.github.io/photorama/)
+- [Adobe Express Pages](https://www.adobe.com/express/) (formerly Spark Pages)

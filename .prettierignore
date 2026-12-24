@@ -1,0 +1,10 @@
+dist/
+.astro/
+.docusaurus/
+build/
+docs/
+inbox/
+package-lock.json
+README.md
+TODO.md
+src/content/

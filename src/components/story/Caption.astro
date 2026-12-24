@@ -1,0 +1,22 @@
+---
+import type { Caption } from '../../lib/flow';
+import { inline } from '../../lib/text';
+
+interface Props {
+  caption: Caption;
+  /** The look when the story doesn't ask for one. */
+  style?: 'bar' | 'card';
+}
+
+const { caption, style: fallback = 'bar' } = Astro.props;
+const {
+  text,
+  style = fallback,
+  at = 'bottom',
+} = typeof caption === 'string' ? { text: caption } : caption;
+const [row, column = 'center'] = at.split(' ');
+---
+
+<figcaption class:list={['caption', style, row, column]}>
+  <span set:html={inline(text)} />
+</figcaption>

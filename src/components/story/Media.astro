@@ -1,0 +1,89 @@
+---
+// One photo or clip. Photos link to their large version, which the lightbox
+// opens; clips play silently while they're on screen.
+import { getImage } from 'astro:assets';
+import type { Media } from '../../lib/media';
+
+interface Props {
+  media: Media;
+  alt?: string;
+  focus?: string;
+  /** How wide the photo is drawn, for picking a file size. */
+  sizes: string;
+  /** Load right away (the cover). */
+  eager?: boolean;
+  /** Plain photo: no link, no lightbox. */
+  plain?: boolean;
+}
+
+const { media, alt = '', focus, sizes, eager = false, plain = false } = Astro.props;
+const { image, clip } = media;
+
+const LARGEST = 2560;
+const widths = [480, 800, 1200, 1800]
+  .filter((width) => width < image.width)
+  .concat(Math.min(image.width, LARGEST));
+const photo = await getImage({ src: image, widths, format: 'webp', quality: 76 });
+const width = widths.at(-1)!;
+const height = Math.round((width * image.height) / image.width);
+const style = focus && `object-position: ${focus}`;
+---
+
+{clip ? (
+  <div class="media clip" data-clip>
+    <video
+      src={clip}
+      poster={photo.src}
+      aria-label={alt || undefined}
+      style={style}
+      muted
+      loop
+      playsinline
+      controls
+      preload="none"
+      width={width}
+      height={height}
+    />
+    <button type="button" class="sound" aria-pressed="false" hidden>
+      Sound
+    </button>
+  </div>
+) : (
+  <Fragment>
+    {plain ? (
+      <img
+        class="media"
+        src={photo.src}
+        srcset={photo.srcSet.attribute}
+        sizes={sizes}
+        alt={alt}
+        style={style}
+        width={width}
+        height={height}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        decoding="async"
+      />
+    ) : (
+      <a
+        class="media"
+        href={photo.src}
+        data-pswp-srcset={photo.srcSet.attribute}
+        data-pswp-width={width}
+        data-pswp-height={height}
+      >
+        <img
+          src={photo.src}
+          srcset={photo.srcSet.attribute}
+          sizes={sizes}
+          alt={alt}
+          style={style}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    )}
+  </Fragment>
+)}

@@ -1,0 +1,167 @@
+---
+// Draws a photo story: the cover, then each step of its flow.
+// The scroll effects are in src/styles/story.css and src/lib/story-scroll.ts.
+import type { CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { autoFlow, filesIn, kindOf, type Block } from '../../lib/flow';
+import { filesOf, findMedia } from '../../lib/media';
+import { block as markdown, formatDate } from '../../lib/text';
+import Caption from './Caption.astro';
+import Media from './Media.astro';
+import '../../styles/story.css';
+
+interface Props {
+  story: CollectionEntry<'stories'>;
+}
+
+const { id, data } = Astro.props.story;
+const find = (file: string) => findMedia(id, file);
+const rest = filesOf(id).filter((file) => file !== data.cover);
+const flow: Block[] =
+  data.flow ?? autoFlow(rest.map((file) => ({ file, ratio: find(file).ratio })));
+
+// Notes for whoever is putting the story together; they don't stop the build.
+const used = new Set([data.cover, ...filesIn(flow)]);
+const leftOut = rest.filter((file) => !used.has(file));
+const noAlt = [...used].filter((file) => !data.photos[file]?.alt);
+if (leftOut.length) console.warn(`[${id}] not in the flow: ${leftOut.join(', ')}`);
+if (noAlt.length) console.warn(`[${id}] no alt text yet: ${noAlt.join(', ')}`);
+
+/** Props for <Media>. A cropped photo is drawn wider than the screen when the screen is tall. */
+function props(file: string, share = 1) {
+  const media = find(file);
+  return {
+    media,
+    alt: data.photos[file]?.alt,
+    focus: data.photos[file]?.focus,
+    sizes: `max(${share * 100}vw, ${Math.round(media.ratio * 100)}vh)`,
+  };
+}
+
+const cover = props(data.cover);
+const steps = await Promise.all(
+  flow.map(async (block) => {
+    const kind = kindOf(block);
+    // `full` never crops; a blurred copy fills the space left at the sides.
+    const blur =
+      kind === 'full' && (await getImage({ src: find(block.full!).image, width: 48, quality: 40 }));
+    return { ...block, kind, blur: blur ? blur.src : undefined };
+  }),
+);
+const slides = (block: Block) =>
+  block.glide!.map((slide) => (typeof slide === 'string' ? { photo: slide } : slide));
+---
+
+<article class="story" data-story>
+  <header class="cover pinned">
+    <div class="pin">
+      <Media {...cover} eager plain />
+    </div>
+    <div class="title">
+      <h1>{data.title}</h1>
+      <p>
+        <time datetime={data.date}>{formatDate(data.date)}</time>
+      </p>
+    </div>
+  </header>
+
+  {data.intro && <div class="text" set:html={markdown(data.intro)} />}
+
+  {steps.map((step) => {
+    const { kind, caption, blur } = step;
+    switch (kind) {
+      case 'text':
+        return <div class="text" set:html={markdown(step.text!)} />;
+      case 'fill':
+        return (
+          <figure class="fill">
+            <Media {...props(step.fill!)} />
+            {caption && <Caption caption={caption} />}
+          </figure>
+        );
+      case 'full': {
+        const photo = props(step.full!);
+        const ratio = photo.media.ratio;
+        return (
+          <figure class="full" style={`--ratio: ${ratio.toFixed(4)}; --blur: url("${blur}")`}>
+            <Media {...photo} sizes={`min(100vw, ${Math.round(ratio * 100)}vh)`} />
+            {caption && <Caption caption={caption} />}
+          </figure>
+        );
+      }
+      case 'fixed':
+      case 'window':
+        return (
+          <figure class:list={['pinned', kind]}>
+            <div class="pin">
+              <Media {...props(step.fixed ?? step.window!)} />
+            </div>
+            {caption && <Caption caption={caption} />}
+          </figure>
+        );
+      case 'glide':
+        return (
+          <div class="glide" data-glide>
+            {slides(step).map((slide) => (
+              <Fragment>
+                <figure class="slide">
+                  <Media {...props(slide.photo)} />
+                </figure>
+                <div class="hold">
+                  {'caption' in slide && slide.caption && (
+                    <Caption caption={slide.caption} style="card" />
+                  )}
+                </div>
+              </Fragment>
+            ))}
+            {caption && (
+              <div class="hold">
+                <Caption caption={caption} style="card" />
+              </div>
+            )}
+          </div>
+        );
+      case 'grid':
+        return (
+          <figure class="grid">
+            <div class="rows">
+              {step.grid!.map((file) => {
+                const photo = props(file);
+                return (
+                  <div class="cell" style={`--ratio: ${photo.media.ratio.toFixed(4)}`}>
+                    <Media {...photo} sizes="(width >= 64rem) 45vw, (width >= 40rem) 60vw, 100vw" />
+                  </div>
+                );
+              })}
+            </div>
+            {caption && <Caption caption={caption} />}
+          </figure>
+        );
+      case 'side':
+        return (
+          <section class:list={['side', step.place ?? 'left']}>
+            <figure class="stay">
+              <Media {...props(step.side!, 0.5)} />
+            </figure>
+            <div class="beside">
+              {step.beside!.map((item) =>
+                'text' in item ? (
+                  <div class="text" set:html={markdown(item.text)} />
+                ) : (
+                  <Media
+                    {...props(item.photo)}
+                    sizes="(orientation: landscape) 50vw, (width >= 64rem) 50vw, 100vw"
+                  />
+                ),
+              )}
+            </div>
+          </section>
+        );
+    }
+  })}
+</article>
+
+<script>
+  import '../../lib/story-scroll';
+  import '../../lib/story-lightbox';
+</script>

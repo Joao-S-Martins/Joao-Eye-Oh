@@ -1,0 +1,52 @@
+/* Deliberately plain: the look comes with the redesign. */
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#fff, #16181a);
+    --ink: light-dark(#1b1d1f, #eceef0);
+    --gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font:
+      1.125rem/1.6 system-ui,
+      sans-serif;
+    text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid #4c9ffe;
+    outline-offset: 2px;
+  }
+}

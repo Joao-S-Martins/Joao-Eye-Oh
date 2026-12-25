@@ -1,0 +1,68 @@
+# Checks every push while Cloudflare builds its beta. Neither waits for the
+# other. Look for the green tick before merging into main. See docs/deployment.md.
+name: Checks
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Reuse resized photos from earlier builds.
+      - uses: actions/cache@v6.1.0
+        with:
+          path: node_modules/.astro
+          key: photos-${{ hashFiles('src/content/**') }}
+          restore-keys: photos-
+      - run: npm run verify
+        env:
+          CF_PAGES_BRANCH: main
+      - name: No drafts on the real site
+        run: test -z "$(ls dist/posts | grep '^sample-')"
+
+  layout:
+    name: layout (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phones
+            browser: webkit
+            screens: --project=iphone --project=iphone-sideways
+          - name: tablets
+            browser: webkit
+            screens: --project=ipad --project=ipad-sideways
+          - name: android and laptop
+            browser: chromium
+            screens: --project=android --project=laptop
+          - name: firefox
+            browser: firefox
+            screens: --project=laptop-firefox
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v6.1.0
+        with:
+          path: node_modules/.astro
+          key: photos-${{ hashFiles('src/content/**') }}
+          restore-keys: photos-
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:layout -- ${{ matrix.screens }}

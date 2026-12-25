@@ -1,4 +1,4 @@
-// Markdown in story.yaml (captions and text blocks). It's our own text, so it isn't sanitized.
+// Markdown in a post's settings (captions and text blocks). It's our own text, so it isn't sanitized.
 import { marked } from 'marked';
 
 export const inline = (text: string) => marked.parseInline(text, { async: false });

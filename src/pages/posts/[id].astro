@@ -1,0 +1,50 @@
+---
+import Footer from '../../components/site/Footer.astro';
+import SiteBar from '../../components/site/SiteBar.astro';
+import Tags from '../../components/site/Tags.astro';
+import Story from '../../components/story/Story.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { findMedia } from '../../lib/media';
+import { getPosts, postColour } from '../../lib/posts';
+import { isSection } from '../../lib/topics';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props;
+const { title, summary, cover, tags } = post.data;
+const colour = await postColour(post);
+---
+
+<BaseLayout
+  title={`${title} | Joao Eye Oh`}
+  description={summary}
+  image={cover ? findMedia(post.id, cover).image : undefined}
+  article
+>
+  <SiteBar posts={posts} colour={colour} current={tags.find(isSection)} over={!!cover} hides />
+  <main>
+    <Story post={post} colour={colour} />
+    <div class="filed">
+      <h2>More like this</h2>
+      <Tags tags={tags} />
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  @layer components {
+    .filed {
+      width: min(100% - 2 * var(--gutter), 40rem);
+      margin: 5rem auto 0;
+    }
+
+    h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.375rem;
+    }
+  }
+</style>

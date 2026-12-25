@@ -1,0 +1,124 @@
+---
+// The tag cloud, and a search through every post that answers as you type.
+import Footer from '../../components/site/Footer.astro';
+import PostList from '../../components/site/PostList.astro';
+import SiteBar from '../../components/site/SiteBar.astro';
+import Cover from '../../components/story/Cover.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, postColour } from '../../lib/posts';
+import { countTopics, tagName, tagUrl } from '../../lib/topics';
+
+const posts = await getPosts();
+const topics = countTopics(posts);
+const most = Math.max(1, ...topics.map(({ count }) => count));
+const colour = await postColour();
+/** From 1.25rem for one post to 3rem for the busiest topic. */
+const size = (count: number) => 1.25 + (most > 1 ? (1.75 * Math.log(count)) / Math.log(most) : 0);
+---
+
+<BaseLayout title="Topics | Joao Eye Oh" description="Every topic on the site, and a search.">
+  <SiteBar posts={posts} colour={colour} current="topics" />
+  <main>
+    <Cover colour={colour}>
+      <h1>Topics</h1>
+      <form role="search" data-search>
+        <label for="q">Search everything</label>
+        <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" />
+      </form>
+    </Cover>
+    <ul class="cloud" data-cloud>
+      {topics.map(({ tag, count }) => (
+        <li style={`font-size: ${size(count).toFixed(2)}rem`}>
+          <a href={tagUrl(tag)}>
+            {tagName(tag)}
+            <span class="count" aria-label={count === 1 ? '1 post' : `${count} posts`}>
+              {count}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="list">
+      <p class="status" role="status" data-status>
+        All posts, newest first
+      </p>
+      <PostList posts={posts} />
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import '../../lib/search-page';
+</script>
+
+<style>
+  @layer components {
+    form {
+      margin-top: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.375rem;
+    }
+
+    input {
+      width: min(100%, 34rem);
+      height: 3.25rem;
+      padding: 0 1rem;
+      border: 0;
+      border-radius: 0;
+      background: #fff;
+      color: #10212b;
+      font: inherit;
+      font-size: 1.25rem;
+      color-scheme: light;
+      appearance: none;
+    }
+
+    input:focus-visible {
+      outline-color: var(--signal);
+    }
+
+    .cloud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 2rem;
+      width: var(--page);
+      margin: 2.5rem auto 0;
+      padding: 0;
+      font-weight: 700;
+      line-height: 1.4;
+      list-style: none;
+    }
+
+    .cloud a {
+      text-decoration: none;
+    }
+
+    .cloud a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+
+    .count {
+      margin-left: 0.125em;
+      font-size: 1rem;
+      font-weight: 500;
+      vertical-align: super;
+    }
+
+    .list {
+      width: var(--page);
+      margin: 3.5rem auto 0;
+    }
+
+    .status {
+      margin: 0 0 1.25rem;
+      font-weight: 600;
+    }
+  }
+</style>

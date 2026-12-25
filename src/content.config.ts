@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { KINDS } from './lib/flow';
+import { allTags } from './lib/topics';
 
 const file = z
   .string()
@@ -47,19 +48,31 @@ const block = z
     message: '`side` and `beside` go together',
   });
 
-// Photo stories: one folder each, with story.yaml next to its photos and clips.
-const stories = defineCollection({
+// Every post: one folder each, with post.md next to its photos and clips. Tags
+// decide where a post shows up. Guide: docs/posts.md.
+const posts = defineCollection({
   loader: glob({
-    pattern: '*/story.yaml',
-    base: './src/content/stories',
+    pattern: '*/post.md',
+    base: './src/content/posts',
     generateId: ({ entry }) => entry.split('/')[0]!,
   }),
   schema: z.strictObject({
     title: z.string(),
     date: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, 'YYYY-MM or YYYY-MM-DD, in quotes'),
     summary: z.string().optional(),
-    intro: z.string().optional(),
-    cover: file,
+    tags: z
+      .array(
+        z.enum(allTags, {
+          error: ({ input }) =>
+            `"${input}" isn't a tag in src/lib/topics.ts: ${allTags.join(', ')}`,
+        }),
+      )
+      .min(1),
+    /** Drafts only show while working on the site, never online. */
+    draft: z.boolean().default(false),
+    cover: file.optional(),
+    /** Shown on the home page instead of the cover while this is the newest story. */
+    hero: file.optional(),
     photos: z
       .record(
         file,
@@ -77,4 +90,4 @@ const stories = defineCollection({
   }),
 });
 
-export const collections = { stories };
+export const collections = { posts };

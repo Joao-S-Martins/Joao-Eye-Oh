@@ -1,0 +1,155 @@
+/* The bar: a coloured strip, the name and the menu. Each is placed on its own,
+ * because a phone has the menu at the bottom. Without JavaScript the bar stays
+ * at the top of the page; with it (data-live), it follows along. */
+@layer components {
+  .bar {
+    --dock: 28px;
+    color: #fff;
+  }
+
+  .bar :is(.strip, .name, .menu) {
+    position: absolute;
+    z-index: 10;
+  }
+
+  .bar[data-live] :is(.strip, .name, .menu) {
+    position: fixed;
+  }
+
+  .strip {
+    inset: 0 0 auto;
+    height: var(--bar-top);
+    background: var(--deep);
+  }
+
+  .bar[data-over] .strip {
+    height: 8rem;
+    background: linear-gradient(rgb(0 0 0 / 0.5), transparent);
+    pointer-events: none;
+  }
+
+  .name {
+    top: calc((var(--bar-top) - var(--dock)) / 2);
+    left: var(--gutter);
+    margin: 0;
+    font-size: var(--dock);
+    font-stretch: 125%;
+    font-weight: 850;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .menu {
+    top: 0;
+    right: calc(var(--gutter) - 1rem);
+    display: flex;
+    height: var(--bar-top);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .menu a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0 1rem;
+    text-decoration: none;
+  }
+
+  .menu a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .bar :focus-visible {
+    outline-color: var(--signal);
+    outline-offset: -4px;
+  }
+
+  .menu svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .marker,
+  .menu a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: var(--signal);
+  }
+
+  .marker {
+    width: 0;
+  }
+
+  /* Out of the way while reading. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bar[data-bar='page'] :is(.strip, .name, .menu) {
+      transition: translate 0.25s ease-out;
+    }
+  }
+
+  .bar[data-away]:not(:focus-within) :is(.strip, .name, .menu) {
+    translate: 0 calc(-1 * var(--bar-top) - 100%);
+  }
+
+  /* Home: the name starts across the bottom of the first screen. It is 7.38
+   * times as wide as its font size. src/lib/bar.ts moves it into the bar. */
+  .home .name {
+    --big: calc((100vw - 2 * var(--gutter)) / 7.45);
+    top: calc(100svh - var(--big) - var(--bar-bottom) - clamp(0.75rem, 2.5vw, 2rem));
+    font-size: var(--big);
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .home .strip {
+    opacity: 0;
+  }
+
+  @media (width < 48rem) {
+    .bar {
+      --dock: 22px;
+    }
+
+    .menu {
+      top: auto;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      justify-content: space-between;
+      height: var(--bar-bottom);
+      padding: 0 max(0.25rem, calc(var(--gutter) - 1rem)) env(safe-area-inset-bottom);
+      background: var(--deep);
+      font-size: clamp(0.875rem, 4.1vw, 1.0625rem);
+    }
+
+    .bar:not([data-live]) .menu {
+      top: calc(100svh - var(--bar-bottom));
+      bottom: auto;
+    }
+
+    .menu a {
+      padding: 0 clamp(0.4rem, 2vw, 1rem);
+    }
+
+    .marker,
+    .menu a[aria-current='page']::after {
+      top: 0;
+      bottom: auto;
+    }
+
+    .bar[data-away]:not(:focus-within) .menu {
+      translate: 0 100%;
+    }
+  }
+}

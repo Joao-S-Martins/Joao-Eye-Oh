@@ -1,0 +1,6 @@
+// Tells Cloudflare Pages where the built site is. See docs/deployment.md.
+{
+  "name": "joao-eye-oh",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-24",
+}

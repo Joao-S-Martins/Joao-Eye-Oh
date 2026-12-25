@@ -1,0 +1,37 @@
+---
+// The top of a page: a photo that stays still while its title scrolls up, or a
+// plain dark band when there is no photo.
+import { findMedia } from '../../lib/media';
+import type { Post } from '../../lib/posts';
+import Media from './Media.astro';
+import '../../styles/story.css';
+
+interface Props {
+  post?: Post;
+  /** One of the post's photos. */
+  photo?: string;
+  colour: string;
+}
+
+const { post, photo, colour } = Astro.props;
+const media = post && photo ? findMedia(post.id, photo) : undefined;
+const { alt, focus } = post?.data.photos[photo ?? ''] ?? {};
+---
+
+<header class:list={['cover', media ? 'pinned' : 'plain']} style={`--deep: ${colour}`}>
+  {media && (
+    <div class="pin">
+      <Media
+        media={media}
+        alt={alt}
+        focus={focus}
+        sizes={`max(100vw, ${Math.round(media.ratio * 100)}vh)`}
+        eager
+        plain
+      />
+    </div>
+  )}
+  <div class="title">
+    <slot />
+  </div>
+</header>

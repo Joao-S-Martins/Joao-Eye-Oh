@@ -1,12 +1,20 @@
 ---
+import SiteBar from '../components/site/SiteBar.astro';
+import Cover from '../components/story/Cover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, postColour } from '../lib/posts';
+
+const colour = await postColour();
 ---
 
-<BaseLayout title="Page not found | Joao Eye Oh">
-  <main style="padding: 4rem var(--gutter)">
-    <h1>There's nothing here</h1>
-    <p>
-      <a href="/">Back to the start</a>
-    </p>
+<BaseLayout title="Page not found | Joao Eye Oh" hidden>
+  <SiteBar posts={await getPosts()} colour={colour} />
+  <main>
+    <Cover colour={colour}>
+      <h1>There's nothing here</h1>
+      <p>
+        <a href="/">Start from the home page</a> or <a href="/topics">search</a>.
+      </p>
+    </Cover>
   </main>
 </BaseLayout>

@@ -3,6 +3,7 @@
 
 # Generated
 /dist/
+/dist-drafts/
 .astro/
 /test-results/
 /tests/playwright/screenshots/
@@ -12,7 +13,7 @@
 /build
 .docusaurus
 
-# Originals waiting to be turned into a story (npm run story)
+# Originals waiting to be turned into a post (npm run post)
 /inbox/
 
 # Misc

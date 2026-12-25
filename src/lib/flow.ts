@@ -1,5 +1,5 @@
 // The building blocks of a photo story, and the automatic layout used when a
-// story has no `flow` of its own. Guide: docs/photo-stories.md.
+// story has no `flow` of its own. Guide: docs/posts.md.
 
 export type Caption = string | { text: string; style?: 'bar' | 'card'; at?: string };
 export type Slide = string | { photo: string; caption?: Caption };

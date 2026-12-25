@@ -1,0 +1,65 @@
+---
+// The four landing pages: /stories, /music, /workshop and /thoughts.
+// A section gets its page with its first post.
+import Footer from '../components/site/Footer.astro';
+import PostList from '../components/site/PostList.astro';
+import SiteBar from '../components/site/SiteBar.astro';
+import Tags from '../components/site/Tags.astro';
+import Cover from '../components/story/Cover.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { findMedia } from '../lib/media';
+import { getPosts, postColour } from '../lib/posts';
+import { countTopics, SECTIONS, sectionTags, withTag } from '../lib/topics';
+
+export async function getStaticPaths() {
+  const all = await getPosts();
+  return sectionTags
+    .map((section) => ({
+      params: { section },
+      props: { section, all, posts: withTag(all, section) },
+    }))
+    .filter(({ props }) => props.posts.length);
+}
+
+const { section, all, posts } = Astro.props;
+const { name, intro } = SECTIONS[section];
+const topics = countTopics(posts).map(({ tag }) => tag);
+const newest = posts.find((post) => post.data.cover);
+const photo = newest?.data.cover;
+const colour = await postColour(newest);
+---
+
+<BaseLayout
+  title={`${name} | Joao Eye Oh`}
+  description={intro}
+  image={newest && photo ? findMedia(newest.id, photo).image : undefined}
+>
+  <SiteBar posts={all} colour={colour} current={section} over={!!photo} />
+  <main>
+    <Cover post={newest} photo={photo} colour={colour}>
+      <h1 class="big">{name}</h1>
+      <p>{intro}</p>
+    </Cover>
+    <div class="list">
+      {topics.length > 0 && <Tags tags={topics} />}
+      <PostList posts={posts} />
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  @layer components {
+    .big {
+      font-size: clamp(3.25rem, 11vw, 11rem);
+      letter-spacing: -0.045em;
+    }
+
+    .list {
+      display: grid;
+      gap: 2rem;
+      width: var(--page);
+      margin: 2.5rem auto 0;
+    }
+  }
+</style>

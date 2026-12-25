@@ -1,6 +1,8 @@
+---
 title: Cardoso Vow Renewal
 date: "2022-09-17"
 summary: Fifty years of marriage, celebrated with family, music and a lot of cake.
+tags: [stories, family, viola-da-terra]
 cover: img-1.jpg
 
 photos:
@@ -63,3 +65,4 @@ flow:
   - fill: vid-2.mp4
   - full: img-18.jpg
     caption: All of Noelia's grandkids and their spouses
+---

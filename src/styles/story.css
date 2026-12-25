@@ -1,4 +1,4 @@
-/* Photo stories. Guide: docs/photo-stories.md.
+/* Photo stories. Guide: docs/posts.md.
  *
  * Heights use svh (the screen with the phone's toolbars showing), so nothing
  * jumps when they hide. Side-by-side layouts depend on the screen's shape, not
@@ -11,8 +11,8 @@
     gap: var(--gap);
   }
 
-  .story :is(.fill, .fixed, .window, .cover, .slide, .stay, .cell) .media,
-  .story :is(.fill, .fixed, .window, .cover, .slide, .stay, .cell) :is(img, video) {
+  :is(.fill, .fixed, .window, .cover, .slide, .stay, .cell) .media,
+  :is(.fill, .fixed, .window, .cover, .slide, .stay, .cell) :is(img, video) {
     display: block;
     width: 100%;
     height: 100%;
@@ -100,7 +100,7 @@
   .cover .title {
     position: absolute;
     inset: auto 0 0;
-    padding: 30vh var(--gutter) max(2rem, 6vh);
+    padding: 30vh var(--gutter) calc(var(--bar-bottom) + max(1.5rem, 5vh));
     background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
     color: #fff;
   }
@@ -112,7 +112,22 @@
   }
 
   .cover p {
+    max-width: 40ch;
     margin: 0.75rem 0 0;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  /* No photo: a dark band, just tall enough for the title. */
+  .cover.plain {
+    height: auto;
+    background: var(--deep);
+  }
+
+  .cover.plain .title {
+    position: static;
+    padding: calc(var(--bar-top) + 3rem) var(--gutter) 2.5rem;
+    background: none;
   }
 
   /* glide: each photo pins, holds, and the next one slides over it.

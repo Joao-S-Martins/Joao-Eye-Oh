@@ -6,8 +6,11 @@ export default defineConfig({
   site: 'https://joao.io',
   trailingSlash: 'never',
   build: {
-    // /stories/x is served from stories/x.html, so URLs have no trailing slash.
+    // /posts/x is served from posts/x.html, so URLs have no trailing slash.
     format: 'file',
   },
-  integrations: [sitemap()],
+  // Pages load while the pointer is over their link, so they open at once.
+  prefetch: { prefetchAll: true },
+  // Topic pages only repeat what's on the posts and sections.
+  integrations: [sitemap({ filter: (page) => !page.includes('/topics/') })],
 });

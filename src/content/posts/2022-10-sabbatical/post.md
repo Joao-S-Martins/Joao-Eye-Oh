@@ -1,11 +1,10 @@
+---
 title: 31 Things I Did with 31 Days Off of Work
 date: "2022-10"
 summary: A month-long sabbatical of chores, small adventures and time with the kids.
-intro: |
-  Adobe grants all employees with a paid sabbatical every five years. I scheduled mine so that I would be away from work for the entire month of October. My plan included a lot of chores but also a lot of small activities that I enjoy. The goal was to focus on my mental and physical health by finishing some burdensome projects while making time for exercise and fun activities that I struggle to fit in to my normal schedule. So here are 31 of the highlights from my 31 days off.
-
-  ### 1 - Started this online photo journal
+tags: [stories, family, woodwork, camping, san-francisco]
 cover: img-36.jpg
+hero: img-23.jpg
 
 photos:
   img-1.jpg: { alt: New kitchen cabinet doors }
@@ -128,3 +127,8 @@ flow:
   - fill: img-37.jpg
     caption: 30 - Slowly weaned myself off of caffeine
   - text: "### 31 - Completed a Whole30 to learn about the impacts of different foods on my body."
+---
+
+Adobe grants all employees with a paid sabbatical every five years. I scheduled mine so that I would be away from work for the entire month of October. My plan included a lot of chores but also a lot of small activities that I enjoy. The goal was to focus on my mental and physical health by finishing some burdensome projects while making time for exercise and fun activities that I struggle to fit in to my normal schedule. So here are 31 of the highlights from my 31 days off.
+
+### 1 - Started this online photo journal

@@ -1,10 +1,21 @@
-/* Deliberately plain: the look comes with the redesign. */
 @layer base {
   :root {
     color-scheme: light dark;
-    --paper: light-dark(#fff, #16181a);
-    --ink: light-dark(#1b1d1f, #eceef0);
-    --gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    --paper: light-dark(#fff, #12171a);
+    --ink: light-dark(#10212b, #e9eef1);
+    --signal: #ffd98a;
+    --gutter: max(1.25rem, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    --page: min(100% - 2 * var(--gutter), 90rem);
+    /* The bar at the top, and the menu at the bottom on phones. */
+    --bar-top: 4rem;
+    --bar-bottom: 0px;
+  }
+
+  @media (width < 48rem) {
+    :root {
+      --bar-top: 3.25rem;
+      --bar-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
   }
 
   *,
@@ -18,7 +29,8 @@
     background: var(--paper);
     color: var(--ink);
     font:
-      1.125rem/1.6 system-ui,
+      1.125rem/1.6 'Archivo Variable',
+      system-ui,
       sans-serif;
     text-size-adjust: 100%;
   }
@@ -26,8 +38,19 @@
   h1,
   h2,
   h3 {
-    line-height: 1.15;
+    line-height: 1.1;
     text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  h1 {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  [hidden] {
+    display: none !important;
   }
 
   figure {
@@ -46,7 +69,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #4c9ffe;
+    outline: 3px solid #2f8cf0;
     outline-offset: 2px;
   }
 }

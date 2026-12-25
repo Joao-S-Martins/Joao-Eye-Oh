@@ -1,13 +1,13 @@
-// Turns a folder of originals into a photo story folder.
+// Turns a folder of originals into a post folder.
 //
-//   npm run story -- <folder of originals> <YYYY-MM-name>
-//   npm run story -- inbox/coronation 2024-06-coronation
+//   npm run post -- <folder of originals> <YYYY-MM-name>
+//   npm run post -- inbox/coronation 2024-06-coronation
 //
 // - Photos: turned upright, 2560 px on the long side, and all metadata removed
 //   (including where the photo was taken).
 // - Clips: H.264 MP4, which every phone plays, plus a still to show first.
-// - story.yaml: a starter file. Without a `flow` the site lays the photos out
-//   itself. See docs/photo-stories.md.
+// - post.md: a starter file. Without a `flow` the site lays the photos out
+//   itself. See docs/posts.md.
 //
 // Safe to run again after adding photos: existing files are left alone.
 import { execFile } from 'node:child_process';
@@ -26,12 +26,12 @@ const UNREADABLE = /\.(heic|heif|dng|cr2|cr3|rw2|arw|nef)$/i;
 
 const [source, name] = process.argv.slice(2);
 if (!source || !/^\d{4}-\d{2}(-\d{2})?-[a-z0-9-]+$/.test(name ?? '')) {
-  console.error('Usage: npm run story -- <folder of originals> <YYYY-MM-name>');
+  console.error('Usage: npm run post -- <folder of originals> <YYYY-MM-name>');
   console.error('The name is lowercase with dashes, e.g. 2024-06-coronation');
   process.exit(1);
 }
 
-const target = join('src/content/stories', name);
+const target = join('src/content/posts', name);
 const exists = (path) =>
   access(path).then(
     () => true,
@@ -122,23 +122,37 @@ async function worker() {
 // Half the processor, so the computer stays usable.
 await Promise.all(Array.from({ length: Math.max(1, availableParallelism() >> 1) }, worker));
 
-const yaml = join(target, 'story.yaml');
-if (!(await exists(yaml))) {
+const post = join(target, 'post.md');
+if (!(await exists(post))) {
   const files = [...jobs.keys()];
   await writeFile(
-    yaml,
+    post,
     [
+      '---',
       `title: ${name.replace(/^[\d-]+/, '').replaceAll('-', ' ')}`,
       `date: "${name.match(/^\d{4}-\d{2}(-\d{2}(?=-))?/)[0]}"`,
+      'draft: true # delete this line when it can go online',
+      'tags: [stories]',
       `cover: ${files.find((file) => file.endsWith('.jpg')) ?? files[0]}`,
       '',
       '# What each photo shows, for people who cannot see it.',
       'photos:',
       ...files.map((file) => `  ${file}: { alt: "" }`),
       '',
-      '# No flow yet, so the site lays the photos out itself (docs/photo-stories.md).',
+      '# No flow yet, so the site lays the photos out itself (docs/posts.md).',
+      '---',
       '',
     ].join('\n'),
   );
 }
 console.log(`${target}: ${made} new files, ${jobs.size} in total`);
+if (made) {
+  console.warn(
+    [
+      '',
+      'BEFORE COMMITTING: look for children who are not family in the new photos and clips.',
+      'Everything pushed is public, drafts included, and git keeps the unblurred version.',
+      'Claude can list them and blur the ones you choose.',
+    ].join('\n'),
+  );
+}

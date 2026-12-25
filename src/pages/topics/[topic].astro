@@ -1,0 +1,53 @@
+---
+// One page per topic, with everything that has the tag: stories, music,
+// workshop and thoughts together.
+import Footer from '../../components/site/Footer.astro';
+import PostList from '../../components/site/PostList.astro';
+import SiteBar from '../../components/site/SiteBar.astro';
+import Cover from '../../components/story/Cover.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, postColour } from '../../lib/posts';
+import { countTopics, TOPICS, withTag } from '../../lib/topics';
+
+export async function getStaticPaths() {
+  const all = await getPosts();
+  return countTopics(all).map(({ tag }) => ({
+    params: { topic: tag },
+    props: { topic: tag, all, posts: withTag(all, tag) },
+  }));
+}
+
+const { topic, all, posts } = Astro.props;
+const name = TOPICS[topic];
+const colour = await postColour(posts.find((post) => post.data.cover));
+---
+
+<BaseLayout
+  title={`${name} | Joao Eye Oh`}
+  description={`Everything about ${name}, newest first.`}
+  hidden={posts.length < 3}
+>
+  <SiteBar posts={all} colour={colour} current="topics" />
+  <main>
+    <Cover colour={colour}>
+      <h1>{name}</h1>
+      <p>
+        {posts.length === 1 ? '1 post' : `${posts.length} posts, newest first`}.{' '}
+        <a href="/topics">All topics</a>
+      </p>
+    </Cover>
+    <div class="list">
+      <PostList posts={posts} />
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  @layer components {
+    .list {
+      width: var(--page);
+      margin: 2.5rem auto 0;
+    }
+  }
+</style>

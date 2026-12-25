@@ -1,27 +1,34 @@
 ---
-// Draws a photo story: the cover, then each step of its flow.
+// Draws a post: the cover, its words, then each step of its flow.
 // The scroll effects are in src/styles/story.css and src/lib/story-scroll.ts.
-import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
 import { getImage } from 'astro:assets';
 import { autoFlow, filesIn, kindOf, type Block } from '../../lib/flow';
 import { filesOf, findMedia } from '../../lib/media';
+import type { Post } from '../../lib/posts';
 import { block as markdown, formatDate } from '../../lib/text';
 import Caption from './Caption.astro';
+import Cover from './Cover.astro';
 import Media from './Media.astro';
 import '../../styles/story.css';
 
 interface Props {
-  story: CollectionEntry<'stories'>;
+  post: Post;
+  /** The dark colour behind the title when there's no cover photo. */
+  colour: string;
 }
 
-const { id, data } = Astro.props.story;
+const { post, colour } = Astro.props;
+const { id, data, body = '' } = post;
+const { Content } = await render(post);
 const find = (file: string) => findMedia(id, file);
-const rest = filesOf(id).filter((file) => file !== data.cover);
+// Photos the words already show aren't laid out a second time.
+const rest = filesOf(id).filter((file) => file !== data.cover && !body.includes(file));
 const flow: Block[] =
   data.flow ?? autoFlow(rest.map((file) => ({ file, ratio: find(file).ratio })));
 
 // Notes for whoever is putting the story together; they don't stop the build.
-const used = new Set([data.cover, ...filesIn(flow)]);
+const used = new Set([...(data.cover ? [data.cover] : []), ...filesIn(flow)]);
 const leftOut = rest.filter((file) => !used.has(file));
 const noAlt = [...used].filter((file) => !data.photos[file]?.alt);
 if (leftOut.length) console.warn(`[${id}] not in the flow: ${leftOut.join(', ')}`);
@@ -38,7 +45,6 @@ function props(file: string, share = 1) {
   };
 }
 
-const cover = props(data.cover);
 const steps = await Promise.all(
   flow.map(async (block) => {
     const kind = kindOf(block);
@@ -53,19 +59,18 @@ const slides = (block: Block) =>
 ---
 
 <article class="story" data-story>
-  <header class="cover pinned">
-    <div class="pin">
-      <Media {...cover} eager plain />
-    </div>
-    <div class="title">
-      <h1>{data.title}</h1>
-      <p>
-        <time datetime={data.date}>{formatDate(data.date)}</time>
-      </p>
-    </div>
-  </header>
+  <Cover post={post} photo={data.cover} colour={colour}>
+    <h1>{data.title}</h1>
+    <p>
+      <time datetime={data.date}>{formatDate(data.date)}</time>
+    </p>
+  </Cover>
 
-  {data.intro && <div class="text" set:html={markdown(data.intro)} />}
+  {body.trim() && (
+    <div class="text">
+      <Content />
+    </div>
+  )}
 
   {steps.map((step) => {
     const { kind, caption, blur } = step;

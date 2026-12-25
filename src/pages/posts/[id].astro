@@ -24,7 +24,7 @@ const colour = await postColour(post);
   image={cover ? findMedia(post.id, cover).image : undefined}
   article
 >
-  <SiteBar posts={posts} colour={colour} current={tags.find(isSection)} over={!!cover} hides />
+  <SiteBar posts={posts} colour={colour} current={tags.find(isSection)} />
   <main>
     <Story post={post} colour={colour} />
     <div class="filed">

@@ -113,6 +113,6 @@ Any step except `text` and `side` takes a `caption`, and so does each photo in a
 
 - `src/content.config.ts` checks every `post.md`; a typo or missing photo stops the build and says what's wrong. Missing `alt` text and unused photos are only noted in the build log.
 - `src/lib/flow.ts` holds the automatic layout, `src/components/story/` the markup, `src/styles/story.css` the effects.
-- `src/lib/bar.ts` moves the name, the marker and the menu; `src/styles/bar.css` draws them. The bar's colour is picked from each cover when the site is built (`src/lib/colour.ts`).
+- `src/lib/bar.ts` moves the name and the marker and blends the bar's colour; `src/styles/bar.css` draws them. Colours are picked from the photos when the site is built (`src/lib/colour.ts`): each section's newest cover on the home page, and each photo inside a post. Until a photo has loaded, its colour fills its place.
 - Pinning and sliding are plain CSS. `src/lib/story-scroll.ts` adds the fade and zoom. Visitors who ask their device for less motion get the slides without the zoom.
 - Photos that stay still use `position: fixed` inside a `clip-path`, not `background-attachment: fixed`, which iPhones and iPads ignore.

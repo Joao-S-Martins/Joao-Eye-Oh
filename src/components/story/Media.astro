@@ -10,13 +10,15 @@ interface Props {
   focus?: string;
   /** How wide the photo is drawn, for picking a file size. */
   sizes: string;
+  /** The colour to show until the photo has loaded. */
+  tint?: string;
   /** Load right away (the cover). */
   eager?: boolean;
   /** Plain photo: no link, no lightbox. */
   plain?: boolean;
 }
 
-const { media, alt = '', focus, sizes, eager = false, plain = false } = Astro.props;
+const { media, alt = '', focus, sizes, tint, eager = false, plain = false } = Astro.props;
 const { image, clip } = media;
 
 const LARGEST = 2560;
@@ -27,10 +29,11 @@ const photo = await getImage({ src: image, widths, format: 'webp', quality: 76 }
 const width = widths.at(-1)!;
 const height = Math.round((width * image.height) / image.width);
 const style = focus && `object-position: ${focus}`;
+const backdrop = tint && `--tint: ${tint}`;
 ---
 
 {clip ? (
-  <div class="media clip" data-clip>
+  <div class="media clip" data-clip style={backdrop}>
     <video
       src={clip}
       poster={photo.src}
@@ -67,6 +70,7 @@ const style = focus && `object-position: ${focus}`;
     ) : (
       <a
         class="media"
+        style={backdrop}
         href={photo.src}
         data-pswp-srcset={photo.srcSet.attribute}
         data-pswp-width={width}

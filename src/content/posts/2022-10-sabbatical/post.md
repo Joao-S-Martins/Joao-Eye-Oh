@@ -115,13 +115,10 @@ flow:
     caption: 25 - Taught my boys a new game
   - fill: vid-3.mp4
     caption: 26 - Shattered some clay
-  - text: "### 27 - Took a scenic drive"
   - grid: [img-28.jpg, img-35.jpg, img-36.jpg, vid-6.mp4]
-  - text: "### 28 - Played in the dirt"
-  - side: vid-1.mp4
-    place: right
-    beside:
-      - photo: vid-4.mp4
+    caption: 27 - Took a scenic drive
+  - grid: [vid-1.mp4, vid-4.mp4]
+    caption: 28 - Played in the dirt
   - full: img-33.jpg
     caption: 29 - Averaged 10k+ steps a day
   - fill: img-37.jpg

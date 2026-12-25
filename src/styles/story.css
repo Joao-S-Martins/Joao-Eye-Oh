@@ -1,11 +1,17 @@
 /* Photo stories. Guide: docs/posts.md.
  *
  * Heights use svh (the screen with the phone's toolbars showing), so nothing
- * jumps when they hide. Side-by-side layouts depend on the screen's shape, not
+ * jumps when they hide. Each photo's own colour shows until it has loaded. Side-by-side layouts depend on the screen's shape, not
  * only its width, so a tablet changes when it's turned. */
 @layer components {
   .story {
     --gap: 0.375rem;
+    /* The room between the bar and the phone's menu, which are always there. */
+    --bars: var(--bar-top) + var(--bar-bottom);
+    --screen: calc(100svh - (var(--bars)));
+    /* For photos that stay put: also fills the strip a phone uncovers when its
+     * own toolbar hides. */
+    --tall-screen: calc(100lvh - (var(--bars)));
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--gap);
@@ -17,6 +23,10 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .story .media {
+    background: var(--tint);
   }
 
   .story .text {
@@ -41,7 +51,7 @@
   /* fill: the whole screen, cropped around the photo's focus point */
   .fill {
     position: relative;
-    height: 100svh;
+    height: var(--screen);
   }
 
   /* full: the whole photo, never taller than the screen */
@@ -64,7 +74,7 @@
   .full .media {
     position: relative;
     display: block;
-    width: min(100%, 100svh * var(--ratio));
+    width: min(100%, var(--screen) * var(--ratio));
     aspect-ratio: var(--ratio);
   }
 
@@ -88,9 +98,16 @@
     height: 100lvh;
   }
 
-  .fixed,
+  .fixed {
+    height: var(--screen);
+  }
+
   .cover {
     height: 100svh;
+  }
+
+  .cover .pin {
+    background: var(--deep);
   }
 
   .window {
@@ -134,8 +151,8 @@
    * --in and --out (0 to 1) come from src/lib/story-scroll.ts. */
   .slide {
     position: sticky;
-    top: 0;
-    height: 100svh;
+    top: var(--bar-top);
+    height: var(--tall-screen);
     overflow: clip;
     background: #000;
   }
@@ -184,7 +201,7 @@
     /* times 100, because shares adding up to less than 1 don't fill the row */
     flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row));
     aspect-ratio: var(--ratio);
-    max-height: 92svh;
+    max-height: var(--screen);
     min-width: 0;
   }
 
@@ -204,7 +221,7 @@
    * when the screen is tall and narrow */
   .stay {
     position: sticky;
-    top: 0;
+    top: var(--bar-top);
     height: 65svh;
   }
 
@@ -235,11 +252,11 @@
 
     .stay {
       align-self: start;
-      height: 100svh;
+      height: var(--tall-screen);
     }
 
     .beside {
-      min-height: 100svh;
+      min-height: var(--tall-screen);
     }
   }
 

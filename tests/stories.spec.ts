@@ -33,6 +33,17 @@ for (const story of STORIES) {
     expect(content).toBeLessThanOrEqual(screen!);
   });
 
+  test(`${story} has a colour in place of every photo until it loads`, async ({ page }) => {
+    await page.route(/\.webp$/, (route) => route.abort());
+    await page.goto(story);
+    const bare = await page
+      .locator('.story .media:not(img)')
+      .evaluateAll((all) =>
+        all.filter((el) => /, 0\)$|transparent/.test(getComputedStyle(el).backgroundColor)),
+      );
+    expect(bare.length).toBe(0);
+  });
+
   test(`${story} shows whole photos without exceeding the screen`, async ({ page }) => {
     await page.goto(story);
     const heights = await page
@@ -59,10 +70,21 @@ test('a photo behind a window stays still while the page moves', async ({ page }
   expect(hit).toBe(true);
 });
 
+test('photos are fetched before they come into view', async ({ page }) => {
+  await page.goto(STORIES[1]!);
+  // The last photo of the glide, once the glide starts.
+  await scrollToElement(page, '.glide', 0);
+  const last = page.locator('.glide img').last();
+  await expect(last).toHaveJSProperty('complete', true);
+  expect(await last.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+});
+
 test('gliding photos pin while the next one slides over', async ({ page }) => {
   await page.goto(STORIES[1]!);
   await scrollToElement(page, '.slide', 0.5, 1);
-  expect(await top(page, '.slide', 0)).toBe(0);
+  // The first one is held just under the bar.
+  const bar = await page.locator('.strip').evaluate((el) => el.clientHeight);
+  expect(await top(page, '.slide', 0)).toBe(bar);
   expect(await top(page, '.slide', 1)).toBeGreaterThan(0);
   const style = await page
     .locator('.slide')

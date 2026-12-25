@@ -11,10 +11,17 @@
     --bar-bottom: 0px;
   }
 
-  @media (width < 48rem) {
+  @media (width < 48rem) and (height >= 30rem) {
     :root {
       --bar-top: 3.25rem;
       --bar-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* A phone on its side has little height to spare, so it gets one slim bar. */
+  @media (height < 30rem) {
+    :root {
+      --bar-top: 2.75rem;
     }
   }
 

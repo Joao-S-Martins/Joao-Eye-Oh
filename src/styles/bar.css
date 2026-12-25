@@ -1,5 +1,5 @@
 /* The bar: a coloured strip, the name and the menu. Each is placed on its own,
- * because a phone has the menu at the bottom. Without JavaScript the bar stays
+ * because an upright phone has the menu at the bottom. Without JavaScript the bar stays
  * at the top of the page; with it (data-live), it follows along. */
 @layer components {
   .bar {
@@ -91,17 +91,6 @@
     width: 0;
   }
 
-  /* Out of the way while reading. */
-  @media (prefers-reduced-motion: no-preference) {
-    .bar[data-bar='page'] :is(.strip, .name, .menu) {
-      transition: translate 0.25s ease-out;
-    }
-  }
-
-  .bar[data-away]:not(:focus-within) :is(.strip, .name, .menu) {
-    translate: 0 calc(-1 * var(--bar-top) - 100%);
-  }
-
   /* Home: the name starts across the bottom of the first screen. It is 7.38
    * times as wide as its font size. src/lib/bar.ts moves it into the bar. */
   .home .name {
@@ -116,7 +105,21 @@
     opacity: 0;
   }
 
-  @media (width < 48rem) {
+  @media (height < 30rem) {
+    .bar {
+      --dock: 22px;
+    }
+
+    .menu {
+      font-size: 0.9375rem;
+    }
+
+    .menu a {
+      padding: 0 0.75rem;
+    }
+  }
+
+  @media (width < 48rem) and (height >= 30rem) {
     .bar {
       --dock: 22px;
     }
@@ -146,10 +149,6 @@
     .menu a[aria-current='page']::after {
       top: 0;
       bottom: auto;
-    }
-
-    .bar[data-away]:not(:focus-within) .menu {
-      translate: 0 100%;
     }
   }
 }

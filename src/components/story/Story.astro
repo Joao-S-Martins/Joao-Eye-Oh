@@ -5,7 +5,7 @@ import { render } from 'astro:content';
 import { getImage } from 'astro:assets';
 import { autoFlow, filesIn, kindOf, type Block } from '../../lib/flow';
 import { filesOf, findMedia } from '../../lib/media';
-import type { Post } from '../../lib/posts';
+import { postColour, type Post } from '../../lib/posts';
 import { block as markdown, formatDate } from '../../lib/text';
 import Caption from './Caption.astro';
 import Cover from './Cover.astro';
@@ -34,6 +34,12 @@ const noAlt = [...used].filter((file) => !data.photos[file]?.alt);
 if (leftOut.length) console.warn(`[${id}] not in the flow: ${leftOut.join(', ')}`);
 if (noAlt.length) console.warn(`[${id}] no alt text yet: ${noAlt.join(', ')}`);
 
+// The bar takes each photo's colour while it's on screen, and the colour fills
+// the photo's place until it has loaded.
+const tints = new Map(
+  await Promise.all([...used].map(async (file) => [file, await postColour(post, file)] as const)),
+);
+
 /** Props for <Media>. A cropped photo is drawn wider than the screen when the screen is tall. */
 function props(file: string, share = 1) {
   const media = find(file);
@@ -41,6 +47,7 @@ function props(file: string, share = 1) {
     media,
     alt: data.photos[file]?.alt,
     focus: data.photos[file]?.focus,
+    tint: tints.get(file),
     sizes: `max(${share * 100}vw, ${Math.round(media.ratio * 100)}vh)`,
   };
 }
@@ -79,7 +86,7 @@ const slides = (block: Block) =>
         return <div class="text" set:html={markdown(step.text!)} />;
       case 'fill':
         return (
-          <figure class="fill">
+          <figure class="fill" data-colour={tints.get(step.fill!)}>
             <Media {...props(step.fill!)} />
             {caption && <Caption caption={caption} />}
           </figure>
@@ -88,7 +95,11 @@ const slides = (block: Block) =>
         const photo = props(step.full!);
         const ratio = photo.media.ratio;
         return (
-          <figure class="full" style={`--ratio: ${ratio.toFixed(4)}; --blur: url("${blur}")`}>
+          <figure
+            class="full"
+            style={`--ratio: ${ratio.toFixed(4)}; --blur: url("${blur}")`}
+            data-colour={tints.get(step.full!)}
+          >
             <Media {...photo} sizes={`min(100vw, ${Math.round(ratio * 100)}vh)`} />
             {caption && <Caption caption={caption} />}
           </figure>
@@ -97,7 +108,7 @@ const slides = (block: Block) =>
       case 'fixed':
       case 'window':
         return (
-          <figure class:list={['pinned', kind]}>
+          <figure class:list={['pinned', kind]} data-colour={tints.get(step.fixed ?? step.window!)}>
             <div class="pin">
               <Media {...props(step.fixed ?? step.window!)} />
             </div>
@@ -109,7 +120,7 @@ const slides = (block: Block) =>
           <div class="glide" data-glide>
             {slides(step).map((slide) => (
               <Fragment>
-                <figure class="slide">
+                <figure class="slide" data-colour={tints.get(slide.photo)}>
                   <Media {...props(slide.photo)} />
                 </figure>
                 <div class="hold">
@@ -128,7 +139,7 @@ const slides = (block: Block) =>
         );
       case 'grid':
         return (
-          <figure class="grid">
+          <figure class="grid" data-colour={tints.get(step.grid![0]!)}>
             <div class="rows">
               {step.grid!.map((file) => {
                 const photo = props(file);
@@ -145,7 +156,7 @@ const slides = (block: Block) =>
       case 'side':
         return (
           <section class:list={['side', step.place ?? 'left']}>
-            <figure class="stay">
+            <figure class="stay" data-colour={tints.get(step.side!)}>
               <Media {...props(step.side!, 0.5)} />
             </figure>
             <div class="beside">

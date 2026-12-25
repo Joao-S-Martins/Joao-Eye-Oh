@@ -1,7 +1,7 @@
 ---
 // The name and the menu on every page. On phones the menu sits at the bottom.
 // On the home page the name starts as wide as the screen and shrinks into the
-// bar, and the marker follows the scroll (src/lib/bar-home.ts).
+// bar, and the marker follows the scroll (src/lib/bar.ts).
 import type { Post } from '../../lib/posts';
 import { SECTIONS, sectionTags, withTag, type Section } from '../../lib/topics';
 import '../../styles/bar.css';
@@ -14,11 +14,9 @@ interface Props {
   home?: boolean;
   /** Clear at the top of the page, where a photo is behind it. */
   over?: boolean;
-  /** Out of the way while scrolling down, back when scrolling up. */
-  hides?: boolean;
 }
 
-const { posts, colour, current, home = false, over = false, hides = false } = Astro.props;
+const { posts, colour, current, home = false, over = false } = Astro.props;
 // A section joins the menu with its first post.
 const items = sectionTags.filter((tag) => withTag(posts, tag).length);
 ---
@@ -26,7 +24,6 @@ const items = sectionTags.filter((tag) => withTag(posts, tag).length);
 <div
   class:list={['bar', { home }]}
   data-bar={home ? 'home' : 'page'}
-  data-hides={hides || undefined}
   data-over={over || undefined}
   style={`--deep: ${colour}`}
 >

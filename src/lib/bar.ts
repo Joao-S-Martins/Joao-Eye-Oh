@@ -2,6 +2,11 @@
 const bar = document.querySelector<HTMLElement>('[data-bar]')!;
 const find = (selector: string) => bar.querySelector<HTMLElement>(selector)!;
 
+const between = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const blend = (from: string, to: string, share: number) =>
+  `color-mix(in oklab, ${to} ${(share * 100).toFixed(1)}%, ${from})`;
+
 /** Runs `update` at most once per frame while the page scrolls or changes size. */
 function follow(update: () => void, measure?: () => void) {
   let queued = false;
@@ -37,17 +42,21 @@ else followPage();
 
 function followPage() {
   const clearAtTop = 'over' in bar.dataset;
-  const hides = 'hides' in bar.dataset;
-  let last = scrollY;
+  // In a post, the bar takes the colour of the photo that fills the screen.
+  const photos = [...document.querySelectorAll<HTMLElement>('[data-colour]')];
   follow(() => {
-    const y = scrollY;
-    const atTop = y < 40;
-    if (clearAtTop) bar.toggleAttribute('data-over', atTop);
-    // Ignore tiny moves, so a resting finger doesn't make it flicker.
-    if (hides && (atTop || Math.abs(y - last) > 6)) {
-      bar.toggleAttribute('data-away', !atTop && y > last);
-      last = y;
+    if (clearAtTop) bar.toggleAttribute('data-over', scrollY < 40);
+    if (!photos.length) return;
+    let colour = photos[0]!.dataset.colour!;
+    for (const photo of photos) {
+      // 0 as the photo comes in from below, 1 once it has passed the middle.
+      const share = between((0.75 - photo.getBoundingClientRect().top / innerHeight) / 0.5);
+      if (share === 0) break;
+      const next = photo.dataset.colour!;
+      // Short photos overlap, so one blend can sit on top of another.
+      colour = share === 1 ? next : blend(colour, next, smooth(share));
     }
+    bar.style.setProperty('--deep', colour);
   });
 }
 
@@ -60,8 +69,6 @@ function followHome() {
   const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
   const colours = [hero, ...sections].map((el) => el.style.getPropertyValue('--deep'));
 
-  const between = (v: number) => Math.min(1, Math.max(0, v));
-  const smooth = (t: number) => t * t * (3 - 2 * t);
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 
   let screen = 0;
@@ -116,11 +123,7 @@ function followHome() {
     const b = spots[to]!;
     marker.style.width = `${mix(a.right - a.left, b.right - b.left, t).toFixed(1)}px`;
     marker.style.transform = `translateX(${mix(a.left, b.left, t).toFixed(1)}px)`;
-    const share = (t * 100).toFixed(1);
-    bar.style.setProperty(
-      '--deep',
-      `color-mix(in oklab, ${colours[to + 1]} ${share}%, ${colours[from + 1]})`,
-    );
+    bar.style.setProperty('--deep', blend(colours[from + 1]!, colours[to + 1]!, t));
     const now = t > 0.5 ? to : from;
     items.forEach((item, n) => {
       if (n === now) item.setAttribute('aria-current', 'true');

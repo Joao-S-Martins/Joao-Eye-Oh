@@ -90,17 +90,30 @@ test('a menu item on the home page goes to its section', async ({ page }) => {
   await expect(page.locator('#workshop h2')).toBeInViewport();
 });
 
-test('inside a post the bar leaves on the way down and returns on the way up', async ({ page }) => {
+test('inside a post the bar stays and takes the colour of each photo', async ({ page }) => {
   await page.goto('/posts/2022-10-sabbatical');
-  const bar = page.locator('[data-bar]');
-  await expect(bar).toHaveAttribute('data-over');
-  await scrollTo(page, 1500);
-  await expect(bar).toHaveAttribute('data-away');
-  await expect(page.locator('.menu')).not.toBeInViewport();
-  await scrollTo(page, 1300);
-  await expect(bar).not.toHaveAttribute('data-away');
-  await expect(bar).not.toHaveAttribute('data-over');
-  await expect(page.locator('.menu')).toBeInViewport();
+  const colours = new Set<string>();
+  for (const n of [0, 2, 5, 9]) {
+    // Fill the screen with that photo.
+    const { top, colour } = await page
+      .locator('[data-colour]')
+      .nth(n)
+      .evaluate((el) => ({
+        top: el.getBoundingClientRect().top + scrollY,
+        colour: (el as HTMLElement).dataset.colour!,
+      }));
+    await scrollTo(page, top);
+    const shown = await page
+      .locator('[data-bar]')
+      .evaluate((el) => (el as HTMLElement).style.getPropertyValue('--deep'));
+    expect(shown).toContain(colour);
+    colours.add(
+      await page.locator('.strip').evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+    await expect(page.locator('.strip')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.menu')).toBeInViewport({ ratio: 1 });
+  }
+  expect(colours.size).toBeGreaterThan(2);
 });
 
 test('a tag in a post leads to everything with that tag, newest first', async ({ page }) => {

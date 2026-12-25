@@ -60,7 +60,7 @@
     display: grid;
     place-items: center;
     overflow: clip;
-    background: #111;
+    background: var(--tint);
   }
 
   .full::before {
@@ -230,7 +230,8 @@
     display: grid;
     align-content: center;
     gap: var(--gap);
-    background: var(--paper);
+    background: var(--tint);
+    color: #fff;
   }
 
   .beside .media,
@@ -309,7 +310,8 @@
   }
 
   /* Whole photos are often groups: keep the band off people's faces. On tall
-   * screens it goes under the photo, on wide ones along the bottom edge. */
+   * screens it goes under the photo, in the photo's colour, and on wide ones along
+   * the bottom edge. */
   .full .caption.bar.bottom {
     bottom: 0;
   }
@@ -318,6 +320,7 @@
     .full .caption.bar.bottom {
       position: relative;
       width: 100%;
+      background: var(--tint);
     }
   }
 

@@ -97,7 +97,7 @@ const slides = (block: Block) =>
         return (
           <figure
             class="full"
-            style={`--ratio: ${ratio.toFixed(4)}; --blur: url("${blur}")`}
+            style={`--ratio: ${ratio.toFixed(4)}; --blur: url("${blur}"); --tint: ${tints.get(step.full!)}`}
             data-colour={tints.get(step.full!)}
           >
             <Media {...photo} sizes={`min(100vw, ${Math.round(ratio * 100)}vh)`} />
@@ -155,7 +155,10 @@ const slides = (block: Block) =>
         );
       case 'side':
         return (
-          <section class:list={['side', step.place ?? 'left']}>
+          <section
+            class:list={['side', step.place ?? 'left']}
+            style={`--tint: ${tints.get(step.side!)}`}
+          >
             <figure class="stay" data-colour={tints.get(step.side!)}>
               <Media {...props(step.side!, 0.5)} />
             </figure>

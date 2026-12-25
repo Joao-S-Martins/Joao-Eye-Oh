@@ -70,6 +70,27 @@ test('a photo behind a window stays still while the page moves', async ({ page }
   expect(hit).toBe(true);
 });
 
+test('words under or beside a photo sit on its colour, in light and dark mode', async ({
+  page,
+}) => {
+  await page.goto(STORIES[1]!);
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const wrong = await page.locator('.beside, .full .caption').evaluateAll((all) =>
+      all.flatMap((el) => {
+        const photo = el.parentElement!.closest<HTMLElement>('.full, .side')!;
+        const own =
+          photo.dataset.colour ?? photo.querySelector<HTMLElement>('.stay')!.dataset.colour;
+        // On wide screens a caption lies on the photo itself.
+        const onPhoto = el.matches('.caption') && innerWidth > innerHeight;
+        const shown = getComputedStyle(el).backgroundColor;
+        return onPhoto || shown === own ? [] : [`${el.textContent!.trim().slice(0, 20)}: ${shown}`];
+      }),
+    );
+    expect(wrong).toEqual([]);
+  }
+});
+
 test('photos are fetched before they come into view', async ({ page }) => {
   await page.goto(STORIES[1]!);
   // The last photo of the glide, once the glide starts.

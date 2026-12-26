@@ -14,10 +14,13 @@ const caption = z.union([
     text: z.string(),
     /** bar: a band across the photo. card: a rounded note on top of it. */
     style: z.enum(['bar', 'card']).optional(),
-    /** Where it sits: "bottom", "top left", "middle right"… */
+    /** Where it sits: "bottom", "top left", "middle right"… or "below" a whole photo. */
     at: z
       .string()
-      .regex(/^(top|middle|bottom)( (left|center|right))?$/, 'e.g. "bottom" or "top left"')
+      .regex(
+        /^(below|(top|middle|bottom)( (left|center|right))?)$/,
+        'e.g. "bottom", "top left" or "below"',
+      )
       .optional(),
   }),
 ]);
@@ -36,7 +39,16 @@ const block = z
     grid: z.array(file).min(2).optional(),
     side: file.optional(),
     beside: z
-      .array(z.union([z.strictObject({ text: z.string() }), z.strictObject({ photo: file })]))
+      .array(
+        z.union([
+          z.strictObject({
+            text: z.string(),
+            /** brackets: thick square brackets. moving: a thin border whose gaps wander. */
+            frame: z.enum(['brackets', 'moving']).optional(),
+          }),
+          z.strictObject({ photo: file }),
+        ]),
+      )
       .optional(),
     place: z.enum(['left', 'right']).optional(),
     caption: caption.optional(),

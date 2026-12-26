@@ -76,18 +76,46 @@ test('words under or beside a photo sit on its colour, in light and dark mode', 
   await page.goto(STORIES[1]!);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    const wrong = await page.locator('.beside, .full .caption').evaluateAll((all) =>
+    const wrong = await page.locator('.beside, .full .caption.below').evaluateAll((all) =>
       all.flatMap((el) => {
         const photo = el.parentElement!.closest<HTMLElement>('.full, .side')!;
         const own =
           photo.dataset.colour ?? photo.querySelector<HTMLElement>('.stay')!.dataset.colour;
-        // On wide screens a caption lies on the photo itself.
+        // On wide screens every caption lies on the photo itself.
         const onPhoto = el.matches('.caption') && innerWidth > innerHeight;
         const shown = getComputedStyle(el).backgroundColor;
         return onPhoto || shown === own ? [] : [`${el.textContent!.trim().slice(0, 20)}: ${shown}`];
       }),
     );
     expect(wrong).toEqual([]);
+  }
+});
+
+test('captions lie see-through on whole photos', async ({ page }) => {
+  await page.goto(STORIES[1]!);
+  const captions = await page.locator('.full .caption:not(.below)').evaluateAll((all) =>
+    all.map((el) => {
+      const words = el.getBoundingClientRect();
+      const photo = el.parentElement!.querySelector('.media')!.getBoundingClientRect();
+      return {
+        inside: words.top > photo.top && words.bottom < photo.bottom,
+        seeThrough: /0\.\d+\)$/.test(getComputedStyle(el).backgroundColor),
+      };
+    }),
+  );
+  expect(captions.length).toBeGreaterThan(3);
+  for (const caption of captions) expect(caption).toEqual({ inside: true, seeThrough: true });
+});
+
+test('frames around words keep their borders', async ({ page }) => {
+  await page.goto(STORIES[1]!);
+  for (const [frame, border] of [
+    ['moving', '2px'],
+    ['brackets', '16px'],
+  ]) {
+    const words = page.locator(`.frame.${frame}`);
+    await expect(words).toHaveCSS('border-top-width', border!);
+    await expect(words).toHaveCSS('border-left-style', 'solid');
   }
 });
 

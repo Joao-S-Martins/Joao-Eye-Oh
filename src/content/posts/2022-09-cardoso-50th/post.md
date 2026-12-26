@@ -34,7 +34,8 @@ flow:
   - grid: [img-2.jpg, img-3.jpg, img-6.jpg, img-8.jpg, img-7.jpg]
   - side: img-9.jpg
     beside:
-      - text: |
+      - frame: brackets
+        text: |
           > My sisters and I would like to congratulate our parents on 50 years of marriage!
           >
           > We have been absolutely blessed to have them both as our parents.
@@ -64,5 +65,5 @@ flow:
       - img-17.jpg
   - fill: vid-2.mp4
   - full: img-18.jpg
-    caption: All of Noelia's grandkids and their spouses
+    caption: { text: "All of Noelia's grandkids and their spouses", at: below }
 ---

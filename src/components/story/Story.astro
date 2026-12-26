@@ -165,7 +165,10 @@ const slides = (block: Block) =>
             <div class="beside">
               {step.beside!.map((item) =>
                 'text' in item ? (
-                  <div class="text" set:html={markdown(item.text)} />
+                  <div
+                    class:list={['text', item.frame && `frame ${item.frame}`]}
+                    set:html={markdown(item.text)}
+                  />
                 ) : (
                   <Media
                     {...props(item.photo)}

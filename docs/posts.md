@@ -107,7 +107,18 @@ Any step except `text` and `side` takes a `caption`, and so does each photo in a
     - img-05.jpg
 ```
 
-`style` is `bar` (a band across the photo) or `card` (a rounded note). `at` is `top`, `middle` or `bottom`, plus `left`, `center` or `right` for cards. In a `glide`, captions scroll, so `at` has no effect.
+`style` is `bar` (a band across the photo) or `card` (a rounded note). `at` is `top`, `middle` or `bottom`, plus `left`, `center` or `right` for cards. For a `full` photo, `at: below` keeps the band off it on tall screens, for charts and groups where it would hide something. In a `glide`, captions scroll, so `at` has no effect.
+
+### Frames
+
+Words beside a photo can have a frame: `brackets` (thick square brackets) or `moving` (a thin border whose gaps wander).
+
+```yaml
+- side: img-06.jpg
+  beside:
+    - frame: brackets
+      text: Words in **Markdown**.
+```
 
 ## How it works
 

@@ -261,6 +261,76 @@
     }
   }
 
+  /* frames around words beside a photo. Both hide parts of a border behind
+   * patches of the background's own colour. */
+  .story .frame {
+    position: relative;
+    padding: 1.5rem;
+    border: 2px solid rgb(255 255 255 / 0.8);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .frame > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .story .frame blockquote {
+    padding: 0;
+    border: 0;
+    text-align: start;
+    text-wrap: wrap;
+  }
+
+  .story .frame.brackets {
+    border: 1rem solid rgb(255 255 255 / 0.55);
+  }
+
+  .frame.brackets::before {
+    content: '';
+    position: absolute;
+    inset: -1rem 2rem;
+    background: var(--tint);
+  }
+
+  /* Two see-through patches turn in opposite directions, so the gaps wander
+   * and only the corners always stay. */
+  .frame.moving {
+    clip-path: inset(0);
+  }
+
+  .frame.moving::before,
+  .frame.moving::after {
+    content: '';
+    position: absolute;
+    inset: 10% 0;
+    background: var(--tint);
+    opacity: 0.5;
+    rotate: 90deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .frame.moving::before,
+    .frame.moving::after {
+      animation: turn 30s linear infinite;
+    }
+
+    .frame.moving::after {
+      animation-direction: reverse;
+    }
+  }
+
+  @keyframes turn {
+    from {
+      rotate: 0deg;
+    }
+
+    to {
+      rotate: 360deg;
+    }
+  }
+
   /* captions */
   .caption {
     position: absolute;
@@ -309,15 +379,14 @@
     margin-right: 0;
   }
 
-  /* Whole photos are often groups: keep the band off people's faces. On tall
-   * screens it goes under the photo, in the photo's colour, and on wide ones along
-   * the bottom edge. */
-  .full .caption.bar.bottom {
+  /* For whole photos where a band would hide something. On tall screens it goes
+   * under the photo, in the photo's colour; on wide ones along the bottom edge. */
+  .caption.below {
     bottom: 0;
   }
 
   @media (orientation: portrait) {
-    .full .caption.bar.bottom {
+    .full .caption.below {
       position: relative;
       width: 100%;
       background: var(--tint);

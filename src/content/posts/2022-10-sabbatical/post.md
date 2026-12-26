@@ -66,7 +66,8 @@ flow:
   - side: img-9.jpg
     beside:
       - photo: img-10.jpg
-      - text: |
+      - frame: moving
+        text: |
           ### 9
 
           He needed these trees for his Haunted Wax Museum exhibit, so I taught him to build them.
@@ -77,7 +78,7 @@ flow:
   - window: img-15.jpg
     caption: 12 - Made holes in paper
   - full: vid-5.mp4
-    caption: 13 - Witnessed Vogt's last home run (he retired afterwards)
+    caption: { text: "13 - Witnessed Vogt's last home run (he retired afterwards)", at: below }
   - fill: img-17.jpg
     caption: 14 - Got proof of my Portuguese citizenship
   - full: img-18.jpg
@@ -93,7 +94,8 @@ flow:
     place: right
     beside:
       - photo: img-38.jpg
-      - text: |
+      - frame: brackets
+        text: |
           ### 17
 
           I finally took the time to detail my truck and clear out all the sand, spills, and footprints that the kids have left in it.
@@ -108,7 +110,7 @@ flow:
   - fill: img-30.jpg
     caption: 22 - Ate a wagyu tomahawk steak as big as my face
   - full: img-32.jpg
-    caption: 23 - Lost 12+ pounds and 2+ inches off my waist
+    caption: { text: "23 - Lost 12+ pounds and 2+ inches off my waist", at: below }
   - full: vid-2.mp4
     caption: 24 - Visited the new pumpkin patch
   - full: img-31.jpg
@@ -120,7 +122,7 @@ flow:
   - grid: [vid-1.mp4, vid-4.mp4]
     caption: 28 - Played in the dirt
   - full: img-33.jpg
-    caption: 29 - Averaged 10k+ steps a day
+    caption: { text: "29 - Averaged 10k+ steps a day", at: below }
   - fill: img-37.jpg
     caption: 30 - Slowly weaned myself off of caffeine
   - text: "### 31 - Completed a Whole30 to learn about the impacts of different foods on my body."

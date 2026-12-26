@@ -3,7 +3,7 @@
 
 export type Caption = string | { text: string; style?: 'bar' | 'card'; at?: string };
 export type Slide = string | { photo: string; caption?: Caption };
-export type Beside = { text: string } | { photo: string };
+export type Beside = { text: string; frame?: 'brackets' | 'moving' } | { photo: string };
 
 export interface Block {
   text?: string;

@@ -129,7 +129,7 @@ test('a tag in a post leads to everything with that tag, newest first', async ({
 test('search answers while typing, and its address can be shared', async ({ page }) => {
   await page.goto('/topics');
   const shown = page.locator('[data-post]:visible h2');
-  await expect(shown).toHaveCount(5);
+  await expect(shown).toHaveCount(6);
   // Only in a caption of that story.
   await page.getByLabel('Search everything').fill('wagyu');
   await expect(shown).toHaveText(['31 Things I Did with 31 Days Off of Work']);
@@ -140,5 +140,5 @@ test('search answers while typing, and its address can be shared', async ({ page
   await page.getByLabel('Search everything').fill('zzz');
   await expect(page.getByRole('status')).toContainText('Nothing with');
   await page.getByLabel('Search everything').fill('');
-  await expect(shown).toHaveCount(5);
+  await expect(shown).toHaveCount(6);
 });

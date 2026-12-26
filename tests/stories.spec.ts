@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const STORIES = ['/posts/2022-09-cardoso-50th', '/posts/2022-10-sabbatical'];
+const STORIES = [
+  '/posts/2022-09-cardoso-50th',
+  '/posts/2022-10-sabbatical',
+  '/posts/2024-06-coronation',
+];
 
 /** Scrolls so the element's top is `offset` screens below the top of the screen. */
 async function scrollToElement(page: Page, selector: string, offset = 0, nth = 0) {

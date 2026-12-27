@@ -33,7 +33,6 @@ photos:
   img-25.jpg: { alt: Aliciana in her cape holding hands with a side maid }
   img-26.jpg: { alt: Aliciana in a crown and a red velvet cape holding a silver crown, focus: "50% 17%" }
   img-27.jpg: { alt: Aliciana and her side maids in white at the altar }
-  img-28.jpg: { alt: "Children in white behind a purple banner that reads Little Queen, Aliciana Martins" }
   img-29.jpg: { alt: "Girls in white with bouquets, a pillow and a scepter" }
   img-30.jpg: { alt: Aliciana walking with her cape lifted behind her }
   img-31.jpg: { alt: Aliciana and her mom at the altar }
@@ -42,7 +41,7 @@ photos:
   img-34.jpg: { alt: "Aliciana, her grandparents and a side maid at the altar" }
   img-35.jpg: { alt: Aliciana and her side maids walking toward a mural of the Hayward sign }
   img-36.jpg: { alt: Three older queens in white walking in the parade }
-  img-37.jpg: { alt: Mass under the painted dome of the church }
+  img-37.jpg: { alt: "Mass under the painted dome of the church, seen from the pews", focus: "50% 50%" }
   img-39.jpg: { alt: Aliciana outside the church with a piece of bread and her crown }
   img-40.jpg: { alt: A dove flying off as Aliciana lets go of it on the steps }
   img-41.jpg: { alt: Aliciana holding a white dove in front of her face, focus: "43% 18%" }
@@ -89,11 +88,12 @@ flow:
       - photo: img-31.jpg
       - photo: img-33.jpg
       - photo: img-34.jpg
-  - full: img-28.jpg
   - grid: [img-25.jpg, img-27.jpg, img-29.jpg, img-30.jpg]
   - full: img-35.jpg
-  - full: img-36.jpg
-  - grid: [img-37.jpg, vid-01.mp4, img-39.jpg]
+  - grid: [img-36.jpg, vid-01.mp4]
+  - fill: img-37.jpg
+    caption: "[Watch the coronation on YouTube](https://www.youtube.com/live/8abG-3RbZ7Q?t=2888)"
+  - full: img-39.jpg
   - fill: img-41.jpg
   - full: img-40.jpg
   - full: img-42.jpg
@@ -101,5 +101,4 @@ flow:
   - window: img-46.jpg
   - full: img-47.jpg
     caption: { text: "Raquelle, Little Queen in 1990", at: below }
-  - text: "[Watch the coronation on YouTube](https://www.youtube.com/live/8abG-3RbZ7Q?t=2888)"
 ---

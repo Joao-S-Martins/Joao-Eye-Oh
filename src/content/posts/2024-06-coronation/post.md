@@ -21,10 +21,12 @@ photos:
   img-12.jpg: { alt: Aliciana holding her crown in front of her other grandparents }
   img-13.jpg: { alt: "Aliciana, her brothers, a side maid and a toddler in front of the altar" }
   img-14.jpg: { alt: Aliciana hugging a woman in black }
+  img-15.jpg: { alt: "Aliciana's mom and two women holding a scepter, a crown and a plate" }
   img-16.jpg: { alt: The Artista Amadora band of San Leandro playing under colorful flags, focus: "46% 45%" }
   img-17.jpg: { alt: A white rose pinned to a navy suit, focus: "52% 50%" }
   img-18.jpg: { alt: Aliciana and her side maids carrying bouquets across the dance floor }
   img-20.jpg: { alt: A smiling boy in a navy suit with a white rose }
+  img-21.jpg: { alt: Three older queens in magenta with bouquets }
   img-22.jpg: { alt: Two boys with their arms around each other }
   img-23.jpg: { alt: Aliciana dancing with a queen in a gold crown, focus: "24% 50%" }
   img-24.jpg: { alt: "The Martins family at the altar, with Aliciana's long cape spread across the floor" }
@@ -39,10 +41,12 @@ photos:
   img-33.jpg: { alt: Aliciana in her cape with her grandparents }
   img-34.jpg: { alt: "Aliciana, her grandparents and a side maid at the altar" }
   img-35.jpg: { alt: Aliciana and her side maids walking toward a mural of the Hayward sign }
+  img-36.jpg: { alt: Three older queens in white walking in the parade }
   img-37.jpg: { alt: Mass under the painted dome of the church }
   img-39.jpg: { alt: Aliciana outside the church with a piece of bread and her crown }
   img-40.jpg: { alt: A dove flying off as Aliciana lets go of it on the steps }
   img-41.jpg: { alt: Aliciana holding a white dove in front of her face, focus: "43% 18%" }
+  img-42.jpg: { alt: Aliciana and her side maids in front of four men in sashes and the older queens }
   img-43.jpg: { alt: Aliciana hugging a queen in pink with a bouquet of roses }
   img-44.jpg: { alt: "Two queens in long capes, with Aliciana's mom and a woman in lace" }
   img-45.jpg: { alt: A white cake topped with a doll in a crown and cape }
@@ -68,11 +72,12 @@ flow:
   - full: img-09.jpg
   - full: img-10.jpg
   - grid: [img-07.jpg, img-08.jpg, img-12.jpg, img-13.jpg]
-  - grid: [img-11.jpg, img-14.jpg]
+  - grid: [img-11.jpg, img-14.jpg, img-15.jpg]
   - fill: img-16.jpg
   - fixed: img-17.jpg
   - full: img-18.jpg
   - full: vid-02.mp4
+  - full: img-21.jpg
   - grid: [img-20.jpg, img-22.jpg, vid-05.mp4]
   - fill: img-23.jpg
   - full: vid-04.mp4
@@ -87,9 +92,11 @@ flow:
   - full: img-28.jpg
   - grid: [img-25.jpg, img-27.jpg, img-29.jpg, img-30.jpg]
   - full: img-35.jpg
+  - full: img-36.jpg
   - grid: [img-37.jpg, vid-01.mp4, img-39.jpg]
   - fill: img-41.jpg
   - full: img-40.jpg
+  - full: img-42.jpg
   - grid: [img-43.jpg, img-44.jpg, img-45.jpg]
   - window: img-46.jpg
   - full: img-47.jpg
